@@ -2,6 +2,7 @@ import { BARS } from './bars.js';
 import { bearing, distance, nearest, norm } from './geo.js';
 import { drunkenness, stagger } from './drunk.js';
 import { createSmoother, headingFromAngles } from './motion.js';
+import { createCombo, findSkin, nextSkin } from './skins.js';
 
 // Phones report magnetic north; in Lithuania it is roughly 8.5° east of true north.
 const DECLINATION = 8.5;
@@ -22,6 +23,30 @@ let metres = Infinity;
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const smooth = createSmoother();
 let started = false;
+
+// Storage can be blocked; the skin then lasts until the page is closed.
+const SKIN_KEY = 'skin';
+const store = {
+  get() { try { return localStorage.getItem(SKIN_KEY); } catch { return null; } },
+  set(id) { try { localStorage.setItem(SKIN_KEY, id); } catch {} },
+};
+let skin = findSkin(store.get());
+const combo = createCombo();
+
+function wear(next) {
+  skin = next;
+  arrow.firstElementChild.innerHTML = skin.art;
+}
+
+function onTap(e) {
+  if (!document.body.classList.contains('live')) return;
+  if (!combo(e.timeStamp)) return;
+  wear(nextSkin(skin.id));
+  store.set(skin.id);
+  const { name } = skin;
+  msg.textContent = name;
+  setTimeout(() => { if (msg.textContent === name) msg.textContent = ''; }, 1500);
+}
 
 function render() {
   if (!pos) return;
@@ -104,6 +129,8 @@ function fail(text) {
   msg.textContent = text;
 }
 
+wear(skin);
+button.addEventListener('click', onTap);
 button.addEventListener('click', start);
 const credits = document.querySelector('#credits');
 document.querySelector('#credits-open')?.addEventListener('click', () => credits.showModal());
