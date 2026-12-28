@@ -1,10 +1,12 @@
 import { BARS } from './bars.js';
 import { bearing, distance, nearest, norm } from './geo.js';
+import { drunkenness, stagger } from './drunk.js';
 import { createSmoother, headingFromAngles } from './motion.js';
 
 // Phones report magnetic north; in Lithuania it is roughly 8.5° east of true north.
 const DECLINATION = 8.5;
-const ARRIVED_M = 30; // closer than this, GPS noise makes the direction meaningless
+const FALL_M = 30; // closer than this, GPS noise makes the direction meaningless
+const GET_UP_M = 45; // further than FALL_M, so GPS noise does not make it fall repeatedly
 
 const button = document.querySelector('button');
 const arrow = document.querySelector('#arrow');
@@ -13,6 +15,11 @@ let pos = null;
 let heading = null;
 let target = null;
 let lastFrame = 0;
+let clock = 0;
+let level = null;
+let fallen = false;
+let metres = Infinity;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const smooth = createSmoother();
 let started = false;
 
@@ -21,7 +28,9 @@ function render() {
   const bar = nearest(pos, BARS);
   if (target === null) requestAnimationFrame(frame);
   target = norm(bearing(pos, bar) - (heading ?? 0));
-  document.body.classList.toggle('arrived', distance(pos, bar) < ARRIVED_M);
+  metres = distance(pos, bar);
+  fallen = metres < (fallen ? GET_UP_M : FALL_M);
+  document.body.classList.toggle('arrived', fallen);
   document.body.classList.toggle('no-compass', heading === null);
   document.body.classList.add('live');
 }
@@ -29,7 +38,15 @@ function render() {
 function frame(now) {
   const dt = Math.min(0.1, Math.max(0, (now - (lastFrame || now)) / 1000));
   lastFrame = now;
-  arrow.style.transform = `rotate(${smooth(target, dt)}deg)`;
+  clock += dt;
+  const goal = calm.matches ? 0 : drunkenness(metres);
+  level ??= goal;
+  level = Math.abs(goal - level) < 0.01 ? goal : level + (goal - level) * (1 - Math.exp(-dt));
+  // Passed out: lies nose down, breathing.
+  const { angle, scale } = fallen
+    ? { angle: 0, scale: calm.matches ? 1 : 1 + 0.02 * Math.sin(clock * 1.6) }
+    : stagger(level, clock);
+  arrow.style.transform = `rotate(${smooth(fallen ? 115 : target, dt) + angle}deg) scale(${scale})`;
   requestAnimationFrame(frame);
 }
 

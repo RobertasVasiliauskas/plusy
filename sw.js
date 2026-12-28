@@ -1,6 +1,6 @@
 // Network first, cache as fallback: updates arrive at once, offline still works.
 const CACHE = 'v1';
-const FILES = ['./', 'app.js', 'geo.js', 'motion.js', 'bars.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
+const FILES = ['./', 'app.js', 'geo.js', 'motion.js', 'drunk.js', 'bars.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;

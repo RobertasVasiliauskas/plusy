@@ -30,10 +30,10 @@
   dd { margin: .2rem 0 2rem; font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
   dd:last-child { margin-bottom: 0; }
   .searching svg { animation: search 1.2s ease-in-out infinite alternate; }
-  .arrived svg { animation: spin 1s linear infinite; }
+  #arrow { transition: translate .4s ease-out; }
+  .arrived #arrow { translate: 0 18vh; transition: translate .9s cubic-bezier(.3, 1.9, .6, .9); }
   @keyframes search { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (prefers-reduced-motion: reduce) { svg { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { svg { animation: none !important; } #arrow { transition: none !important; } }
 </style>
 </head>
 <body>
