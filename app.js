@@ -1,5 +1,6 @@
 import { BARS } from './bars.js';
-import { bearing, distance, nearest, norm, turn } from './geo.js';
+import { bearing, distance, nearest, norm } from './geo.js';
+import { createSmoother, headingFromAngles } from './motion.js';
 
 // Phones report magnetic north; in Lithuania it is roughly 8.5° east of true north.
 const DECLINATION = 8.5;
@@ -10,17 +11,26 @@ const arrow = document.querySelector('#arrow');
 const msg = document.querySelector('#msg');
 let pos = null;
 let heading = null;
-let angle = 0;
+let target = null;
+let lastFrame = 0;
+const smooth = createSmoother();
 let started = false;
 
 function render() {
   if (!pos) return;
   const bar = nearest(pos, BARS);
-  angle += turn(angle, bearing(pos, bar) - (heading ?? 0));
-  arrow.style.transform = `rotate(${angle}deg)`;
+  if (target === null) requestAnimationFrame(frame);
+  target = norm(bearing(pos, bar) - (heading ?? 0));
   document.body.classList.toggle('arrived', distance(pos, bar) < ARRIVED_M);
   document.body.classList.toggle('no-compass', heading === null);
   document.body.classList.add('live');
+}
+
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - (lastFrame || now)) / 1000));
+  lastFrame = now;
+  arrow.style.transform = `rotate(${smooth(target, dt)}deg)`;
+  requestAnimationFrame(frame);
 }
 
 function onOrientation(e) {
@@ -29,7 +39,7 @@ function onOrientation(e) {
     if (e.webkitCompassAccuracy < 0) return;
     magnetic = e.webkitCompassHeading; // iOS
   } else if (e.absolute && e.alpha !== null) {
-    magnetic = 360 - e.alpha; // Android
+    magnetic = headingFromAngles(e.alpha, e.beta, e.gamma); // Android
   } else return;
   const screenAngle = screen.orientation?.angle ?? window.orientation ?? 0;
   heading = norm(magnetic + DECLINATION + screenAngle);
