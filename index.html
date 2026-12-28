@@ -11,15 +11,24 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   html, body { height: 100%; margin: 0; background: #f6a800; color: #17120a; overflow: hidden; }
-  button { all: unset; position: fixed; inset: 0; display: grid; place-items: center; cursor: pointer;
+  #go { all: unset; position: fixed; inset: 0; display: grid; place-items: center; cursor: pointer;
     -webkit-tap-highlight-color: transparent; user-select: none; }
-  button:focus-visible { outline: 4px solid; outline-offset: -12px; }
-  .live button { cursor: default; }
+  #go:focus-visible { outline: 4px solid; outline-offset: -12px; }
+  .live #go { cursor: default; }
   svg { width: min(78vw, 70vh); height: min(78vw, 70vh); display: block; }
   #msg, #north { position: fixed; left: 0; right: 0; text-align: center; font: 700 1.25rem/1.3 system-ui, sans-serif; pointer-events: none; }
-  #msg { bottom: calc(2rem + env(safe-area-inset-bottom)); }
+  #msg { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
   #north { top: calc(1.5rem + env(safe-area-inset-top)); display: none; }
   .live.no-compass #north { display: block; }
+  #credits-open { all: unset; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(.75rem + env(safe-area-inset-bottom));
+    padding: .8rem 1.2rem; font: 600 .95rem/1 system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #credits-open:focus-visible { outline: 3px solid; }
+  dialog { border: 0; padding: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; background: #17120a; color: #f6a800; }
+  dialog[open] { display: grid; place-items: center; cursor: pointer; }
+  dl { margin: 0; padding: 1.5rem; text-align: center; font-family: system-ui, sans-serif; }
+  dt { font-size: 1rem; }
+  dd { margin: .2rem 0 2rem; font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
+  dd:last-child { margin-bottom: 0; }
   .searching svg { animation: search 1.2s ease-in-out infinite alternate; }
   .arrived svg { animation: spin 1s linear infinite; }
   @keyframes search { from { transform: rotate(-20deg); } to { transform: rotate(20deg); } }
@@ -28,11 +37,19 @@
 </style>
 </head>
 <body>
-<button aria-label="Rodyti kryptį į artimiausią +++">
+<button id="go" aria-label="Rodyti kryptį į artimiausią +++">
   <span id="arrow"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 90 47H66V97H34V47H10Z" fill="currentColor"/></svg></span>
 </button>
 <div id="north">Š</div>
 <div id="msg" role="status">Spausk</div>
+<button id="credits-open">Credits</button>
+<dialog id="credits" aria-label="Credits">
+  <dl>
+    <dt>Idea</dt><dd>Marcin Bužinski</dd>
+    <dt>Producer</dt><dd>Robertas Vasiliauskas</dd>
+    <dt>Programming</dt><dd>Claude</dd>
+  </dl>
+</dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>

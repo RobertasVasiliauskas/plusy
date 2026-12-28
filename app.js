@@ -88,4 +88,7 @@ function fail(text) {
 }
 
 button.addEventListener('click', start);
+const credits = document.querySelector('#credits');
+document.querySelector('#credits-open')?.addEventListener('click', () => credits.showModal());
+credits?.addEventListener('click', () => credits.close());
 navigator.serviceWorker?.register('./sw.js').catch(() => {});
